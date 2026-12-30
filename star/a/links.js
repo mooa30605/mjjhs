@@ -2,6 +2,8 @@
    sub 科目代號、n 第幾顆星、t 名稱、by 老師、url 網址
    科目代號：chi 國語 eng 英語 math 數學 geo 地理 his 歷史 civ 公民 bio 生物 phy 理化 ear 地球科學 r1 彈性課程 r2 校訂課程 r3 作文
    例：{ sub: 'bio', n: 3, t: '細胞的世界', by: '某某老師', url: 'https://sites.google.com/...' } */
+/* 數學島：本校數學老師做的獨立網站。at 是星圖座標，畫成一個慢慢轉的旋渦星系 */
+const MATH = { t: '數學島', url: 'https://manzhou-math.web.app/', at: [3560, 3780] };
 const LINKS = [];
 /* 地理各冊。七上在星盤裡（isle/），七下、八上、八下各是一個獨立網頁。st 是大熊座裡的第幾顆星，照六課的順序；寫成 [赤經, 赤緯] 的，是大熊座附近的一顆真的星 */
 const BOOKS = {
