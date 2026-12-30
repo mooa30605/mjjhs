@@ -24,7 +24,7 @@ let night = 0;
 const prog = n => { const s = ST.L[n], l = LS[n]; if (s?.star) return '已送達'; if (!s) return ''; const k = l.nodes.filter((_, i) => fullN(n, i + 1)).length; return k || s.read ? `線索 ${k} / ${l.nodes.length}` : ''; };
 function cover() {
   main.onclick = null; bbOff(); $('nav.tabs').hidden = true; L = S = null; N = 0; topping = true; cur = 'cover'; night = 0; tapMap = null; fx.innerHTML = ''; document.body.className = 'topping'; $('.tip').hidden = true; scrollTo(0, 0); const n = stars().length, nx = [1, 2, 3, 4, 5, 6].find(i => !star(i));
-  main.innerHTML = `<div class="hero"><h1><span>六封沒有</span><span>寄到的信</span></h1><p class="sub">國中地理　七年級下學期（第二冊）</p><p class="lead">${STORY.lead[n] || STORY.lead[1]}</p><div class="row"><button class="go" ${nx ? `data-les="${nx}"` : 'data-seven'}>${nx ? n || slot(nx).read ? `打開${LS[nx].name}的信` : '打開鐵盒' : '拆第七封信'}</button><button class="go s ph" data-z="night">看夜晚</button></div>
+  main.innerHTML = `<div class="hero"><h1><span>六封沒有</span><span>寄到的信</span></h1><p class="sub">國中地理　七年級下學期（第二冊）</p><p class="lead">${STORY.lead[n] || STORY.lead[1]}</p><div class="row"><button class="go" ${nx ? `data-les="${nx}"` : 'data-seven'}>${nx ? n || slot(nx).read ? `打開${LS[nx].name}的信` : '打開鐵盒' : '拆第七封信'}</button>${!nx && ST.seven ? '<button class="go s" data-room="lamp">最後一盞燈</button>' : ''}<button class="go s ph" data-z="night">看夜晚</button></div>
     <ol class="six">${[1, 2, 3, 4, 5, 6].map(i => `<li><button data-les="${i}"><b>${LS[i].name}</b><span>第${CN[i - 1]}課　${LS[i].topic}</span><i>${prog(i)}</i></button></li>`).join('')}</ol>
     <ul class="six ex"><li><button data-room="board"><b>黑板</b><span>複習　例題、名詞、錯題</span><i>${ST.bad.length ? ST.bad.length + ' 題要補' : ''}</i></button></li><li><button data-room="atlas"><b>地圖櫃</b><span>深入　各縣市的真實資料</span><i>${ST.atlas ? '看過了' : ''}</i></button></li><li><button data-room="exam"><b>第七封信</b><span>會考練習　六課混合</span><i>${ST.exam ? '最高 ' + ST.exam + ' 題' : ''}</i></button></li><li><button data-room="marks"><b>批改簿</b><span>分析　哪裡會了、哪裡要補</span><i>${Object.keys(CON).filter(k => rate(k) !== null && rate(k) < .8).length || ''}${Object.keys(CON).some(k => rate(k) !== null && rate(k) < .8) ? ' 個要補' : ''}</i></button></li></ul>${HOST ? '' : `<p class="demo"><a href="${STARMAP}">回學習星盤</a></p>`}</div>
     <div class="tin"><div class="fan">${[1, 2, 3, 4, 5, 6].map((i, k) => `<button data-les="${i}" aria-label="拿起${LS[i].name}的信" class="${i === nx ? 'up' : ''}" style="--r:${[-9, -5, -2, 2, 5, 9][k]}deg">${envHTML(LS[i].name, { pm: star(i) ? slot(i).pass : '' })}</button>`).join('')}</div><div class="box"></div></div>`;
@@ -108,7 +108,7 @@ function show(t, id) { topping = false; $('nav.tabs').hidden = !L; $$('[role=tab
 function open(n, t = 'read', id) { main.onclick = null; bbOff(); N = n; L = LS[n]; S = slot(n); show(t, id); }
 /* 三個房間：黑板、地圖櫃、第七封信 */
 function room(k) { main.onclick = null; bbOff(); L = S = null; N = 0; topping = false; cur = k; fx.innerHTML = ''; tapMap = null; document.body.className = 'room'; $('nav.tabs').hidden = true; $('.tip').hidden = true; VIEW = {}; ROOM[k](); place0(); scrollTo(0, 0); bar(); }
-const last = () => { stars().length === 6 && !ST.lampat ? room('lamp') : 0; };
+const last = () => { stars().length === 6 && !(ST.lampat && ST.stay?.ok) ? room('lamp') : 0; };
 
 addEventListener('scroll', bar, { passive: true });
 let rz, rw = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === rw) return; rw = innerWidth; place0(); topping ? coverView() : reView(); }, 200); });

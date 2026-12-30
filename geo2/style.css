@@ -218,4 +218,8 @@ button.dl{pointer-events:auto;min-height:44px;min-width:56px;padding:8px 14px;bo
 .cons{list-style:none;padding:0}.cons li{border-top:1px solid var(--line);padding:16px 0}.cons small{font-size:15px;color:var(--soft)}.self{display:flex;margin:10px 0}.self button{border-radius:0;margin-left:-1px;padding:8px 16px}.self button:first-child{border-radius:4px 0 0 4px;margin:0}.self button:last-child{border-radius:0 4px 4px 0}.self [aria-pressed=true]{background:var(--ink);color:#F6F3EB}.sf{margin:.3em 0 .8em}
 @media(max-width:600px){.cb{grid-template-columns:7.6em 1fr 3.6em;gap:10px}.les6{grid-template-columns:repeat(3,1fr)}}
 .cb .lo{min-width:6px}.fix.ana{margin-top:0}
+
+/* 最後一盞燈的問題 */
+.pick.big button{padding:10px 20px;min-height:48px;font-family:var(--title);font-weight:900}.pick button{min-height:44px;text-align:left}.own{display:block;margin:14px 0 6px;font:900 18px/1.6 var(--title)}.own textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 14px;border:1px solid #8B8F88;border-radius:4px;background:#FFFDF6;color:#2B3235;font:400 18px/1.8 "Songti TC","Noto Serif TC","Noto Serif CJK TC","PageMing","PMingLiU",serif;resize:vertical}#why .left{margin:26px 0 0}#mine .left{margin-top:22px}
+@media(max-width:900px){#mine{scroll-margin-top:0}.demo{margin:10px 0 30px;line-height:2.2}}
 .demo a{display:inline-block;padding:6px 10px;color:inherit;text-underline-offset:4px}
