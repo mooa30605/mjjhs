@@ -93,7 +93,8 @@ precision highp float;in vec2 s;out vec4 c;void main(){float h=s.x,t=s.y;float y
   E.redraw = () => E.wake();
 
   /* 換一張地圖：投影馬上換，圖檔等要看的時候才載 */
-  const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); }), got = {}; E.js = js;
+  const VQ = (document.currentScript?.src.match(/\?v=\w+$/) || [''])[0]; /* 版本號跟著 ea.js 自己的，更新後不會拿到舊檔 */
+  const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u + VQ; s.onload = ok; s.onerror = no; document.head.append(s); }), got = {}; E.js = js;
   E.geo = k => got[k] ||= Promise.all((k === 'e' ? ['a/geo.js', 'a/words.js'] : [`a/${k}/geo.js`]).map(js)).catch(e => { delete got[k]; throw e; });
   E.use = async k => { if (E.rg === k) return; await E.geo(k); if (E.rg === k) return; GEO = GEOS[k]; ({ x0, x1, y0, y1, W, H } = GEO); HM = GEO.hm; AR = (y1 - y0) / (x1 - x0); L0 = GEO.L0 * D; P0 = GEO.P0 * D; sP = Math.sin(P0); cP = Math.cos(P0); DIR = k === 'e' ? 'a/' : `a/${k}/`; BG.splice(0, 3, ...(k === 'e' ? [.337, .451, .478] : [.925, .9, .835])); Object.assign(E, { rg: k, AR, W, H, ready: 0 }); RM = CM = DP = TM = ZM = RD = TD = HT = cut = fl = null; live = 0; marks = []; F.tap = F.over = null; OV.width = W; OV.height = H; ovNew = 1; E.onuse?.(); };
   let setup = 0;
