@@ -1,0 +1,59 @@
+/* ===== 島上風景誌：課文邊捲邊讀，鏡頭和圖層跟著段落走 =====
+   v：鏡頭 [x, z, 距離, 方向, 俯角]　L：圖層（ct 等高線 hy 分層設色 gr 經緯線 rn 迎風降雨 rs 夏季雨 wt 水系 wd 風 sl 海平面 md 陰天 zn 海域界線 ty 颱風）
+   n：地名 [x, z, 字, 高]　s：眼前的風景　cap：圖層說明　alt：可切換的畫面 */
+const NE = [-.72, .69], SW = [.72, -.69];
+const VIEW = {
+  a_pos: { v: [.300, .585, .66, -.28, .46], n: [[.232, .505, '三角點', .014], [.335, .685, '老城', .010], [.553, .352, '雪山', .004]], s: '站在台地的三角點旁邊，往東看得到雪山，往東南看得到老城的灰屋頂。', cap: '老城在三角點的東南方。換老城當起點，三角點就在西北方。' },
+  a_map: { v: [.500, .540, 1.62, 0, 1.42], L: { gr: .45 }, s: '升到最高的地方往下看，山不見了高低，整座島變成一張地圖。', cap: '從正上方看，上方是北方。' },
+  a_scale: { v: [.335, .690, .30, -.1, 1.05], s: '降低高度，看得到的範圍變小了，屋頂和巷子卻清楚起來。', cap: '同一座島，換一個比例尺。', alt: [['放大看老城', [.335, .690, .30, -.1, 1.05]], ['縮小看全島', [.500, .540, 1.62, 0, 1.30]]] },
+  a_grid: { v: [.470, .530, 1.70, 0, 1.08], L: { gr: 1 }, n: [[.375, .955, '經線', 0], [.130, .500, '緯線', 0]], s: '給島蓋上一層格子，每個地方就有了自己的號碼。', cap: '直的是經線，橫的是緯線。這裡是示意，不是真的度數。' },
+  a_tz: { v: [.620, .500, 1.35, 1.25, .30], s: '東邊的海先亮起來。地球由西向東轉，愈東邊的地方，愈早看到太陽。', cap: '從島的東邊往西看。' },
+  a_zone: { v: [.500, .480, 1.05, -.35, .46], s: '夏天的中午，影子縮得很短；冬天的中午，影子拉得很長。太陽照得直不直，決定了冷和熱。', cap: '' },
+  b_area: { v: [.520, .570, 1.70, .06, .86], n: [[.916, .738, '離島', .006], [.934, .605, '離島', .030], [.905, .880, '離島', .012], [.075, .300, '離島', .008]], s: '一座島的外面，往往還有更小的島。數數看，主島旁邊有幾座？', cap: '' },
+  b_rel: { v: [.600, .800, .78, 0, .34], n: [[.603, .722, '港口', .014]], s: '從海上望過去，碼頭後面是平地，平地後面是高山。船長先弄清楚陸地在哪一邊，再決定往哪裡開。', cap: '從南邊的海上往北看。' },
+  b_eco: { v: [.520, .520, .66, .55, .34], s: '幾隻老鷹在山谷上盤旋，等一陣上升的風。牠們每年都走同一條路。', cap: '' },
+  b_ice: { v: [.560, .560, 1.52, .08, .66], L: { sl: -.075 }, s: '海水退下去，露出寬寬的淺灘。原本隔著海的小島，和主島連在一起了。', cap: '海平面下降，淺海變成陸地。', alt: [['冰河時期', null, { sl: -.075 }], ['現在', null, {}]] },
+  b_trade: { v: [.606, .742, .34, .20, .36], s: '貨輪靠在碼頭，吊車把貨櫃一個一個放下來。明天，它們又會被送到別的國家。', cap: '' },
+  c_force: { v: [.540, .430, .58, -.28, .36], s: '山壁上一道道的溝，是雨水一年一年刻出來的。山能長這麼高，是地底下的力量推上來的。', cap: '' },
+  c_five: { v: [.430, .530, 1.48, 0, .82], L: { hy: 1 }, n: [[.553, .352, '山地', .004], [.800, .420, '丘陵', .004], [.232, .545, '台地', .004], [.352, .478, '盆地', .004], [.390, .735, '平原', .004]], s: '把樹和田都拿掉，只留下高低，島的骨架就露出來了。', cap: '綠色低、褐色高，最高的地方是白色。島是虛構的，五種地形都找得到。' },
+  c_cont: { v: [.505, .490, .80, 0, .92], L: { ct: 1 }, n: [[.597, .527, '山脊', .004], [.574, .494, '河谷', .002], [.505, .405, '陡', .004], [.400, .640, '緩', .004]], s: '沿著一樣高的地方畫一圈線，再往上一點，又畫一圈。', cap: '相鄰兩條線的高度差都一樣，每五條加粗一次。' },
+  c_prof: { v: [.540, .440, .86, 0, .20], L: { ct: .7 }, s: '把鏡頭放低，從旁邊看，山就露出了側臉。剛才很密的線，原來是一面陡坡。', cap: '', alt: [['從側面看', [.540, .440, .86, 0, .20], { ct: .7 }], ['從上面看', [.540, .440, .86, 0, 1.40], { ct: 1 }], ['分層設色', [.540, .440, 1.0, 0, .80], { hy: 1 }]] },
+  c_land: { v: [.450, .665, .58, -.18, .44], s: '房子和田都擠在平的地方，山坡留給了樹。這不是巧合。', cap: '' },
+  d_type: { v: [.842, .705, .40, .62, .36], n: [[.796, .722, '沙灘', .002], [.884, .672, '岩石', .016]], s: '短短一段海岸，這一頭是沙，那一頭是石頭。', cap: '' },
+  d_coast: { v: [.470, .540, 1.66, 0, .98], n: [[.520, .110, '北：岬灣', 0], [.215, .600, '西：沙岸', .004], [.905, .455, '東：斷層', 0], [.780, .950, '南：珊瑚礁', 0]], s: '沿著海邊走一圈，腳下的岸換了四種樣子。', cap: '這座島的四邊，照著臺灣四類海岸的方位安排。' },
+  d_zone: { v: [.500, .550, 1.80, 0, .96], L: { zn: 1 }, n: [[.300, .930, '領海', 0], [.560, 1.0, '經濟海域', 0]], s: '海面上看不見線，船長的海圖上卻畫得清清楚楚。', cap: '內圈示意領海，外圈示意經濟海域，沒有照比例畫。' },
+  d_isle: { v: [.868, .800, .66, .80, .40], n: [[.934, .605, '火山島', .032], [.916, .738, '珊瑚礁島', .006], [.905, .880, '大陸島', .014]], s: '外海排著幾座小島，有的尖，有的平，有的圓。它們的身世都不一樣。', cap: '' },
+  d_prob: { v: [.585, .790, .44, .05, .34], s: '漁船回來了。老船長說，現在一天抓到的魚，比他年輕的時候少。', cap: '老船長的話是故事，不是統計。' },
+  e_wx: { v: [.800, .365, .58, .78, .32], L: { wd: 1 }, s: '山丘上的風車一直轉。風看不見，可是葉片、樹梢和海浪都知道它從哪裡來。', cap: '白色細紋從東北吹向西南，這就是東北風。' },
+  e_rain: { v: [.585, .420, 1.05, .62, .42], L: { rn: 1, md: .55, wd: .5 }, n: [[.745, .330, '迎風坡', .004], [.455, .470, '背風坡', .004]], s: '雲撞上了山，只好往上爬。爬得愈高愈冷，雨就落在這一面。', cap: '藍色是迎風、多雨的一面，淺褐色是背風、乾燥的一面。' },
+  e_climo: { v: [.802, .432, .26, .55, .34], s: '觀測站的人每天抄下溫度和雨量。抄一天是天氣，抄三十年就是氣候。', cap: '' },
+  e_tw: { v: [.500, .500, 1.40, .05, .72], L: { rn: .85, wd: .9, md: .3 }, n: [[.700, .270, '東北側', .004], [.400, .660, '西南側', .004]], s: '同一座山，冬天濕的是這一面，夏天換成另一面。', cap: '冬天吹東北季風，雨下在東北側。', alt: [['冬天', null, { rn: .85, wd: .9, md: .3 }, NE, '冬天吹東北季風，雨下在東北側。'], ['夏天', null, { rn: .85, wd: .9, md: .15, rs: 1 }, SW, '夏天吹西南季風，雨下在西南側。']] },
+  e_dis: { v: [.800, .450, 1.02, .55, .56], L: { ty: 1, md: .85, wd: .7 }, s: '海上的雲轉成一個大圈，慢慢靠過來。港口的船都綁緊了。', cap: '' },
+  f_cycle: { v: [.510, .610, 1.02, -.10, .36], s: '水從海面變成雲，落在山上，又沿著河回到海裡。它一直在走同一圈。', cap: '' },
+  f_basin: { v: [.430, .620, .98, 0, .96], L: { wt: 1 }, n: [[.455, .640, '主流', .003], [.560, .400, '分水嶺', .004]], s: '雨落在虛線的這一邊，就會流進同一條河。', cap: '虛線是分水嶺，裡面是這條河的流域，用島的高度算出來的。' },
+  f_river: { v: [.450, .660, .56, 0, .36], s: '從雪山到海邊，這條河只走了很短的路，所以跑得又急又快。', cap: '' },
+  f_dev: { v: [.492, .545, .36, -.42, .42], n: [[.505, .505, '水庫', .003]], s: '水壩把山谷的水留了下來。水面很安靜，水底的泥沙卻一年比一年厚。', cap: '' },
+  f_save: { v: [.402, .775, .38, -.25, .38], n: [[.398, .800, '魚塭', .003]], s: '河口旁邊是一格一格的魚塭。用多少水、抽多少地下水，住在這裡的人最清楚。', cap: '' } };
+
+/* 用同一座島：從首頁搬到課文旁邊，再搬回去 */
+let JR = null;
+const jrWide = () => innerWidth >= 900;
+async function journal(m, I, upd, show) {
+  document.documentElement.classList.add('injr'); m.className = 'jr'; const NX = META[META.findIndex(q => q.id == I.id) + 1], Z = ZONE[I.id], nth = +I.id[1];
+  m.innerHTML = `<div class="jscene"><p class="ld">正在展開風景…</p><div class="jcap" hidden></div></div><div class="jcol"><section class="jopen" data-c=""><p class="jno">地理七上　第${'一二三四五六'[nth - 1]}課　${I.lesson.replace(/^第 \d 課　/, '')}</p><h1>${I.hero.t}</h1><p class="lead">${I.hero.p}</p><div class="lv"><span>我想讀</span>${['簡單版', '完整版', '挑戰版'].map((t, i) => `<button class="q ${ST.lv == i + 1 ? 'on' : ''}" data-l="${i + 1}">${t}</button>`).join('')}</div><div class="lv goal"><span>這一區我要拚</span>${[1, 2, 3].map(n => `<button class="q ${ST.goal[I.id] == n ? 'on' : ''}" data-goal="${n}">${'★'.repeat(n)}</button>`).join('')}</div><p class="sm">★ 解完謎題開鎖　★★ 會考練習答對 8 題　★★★ 10 題全對</p><figure class="jph"><img src="a/${I.hero.img}.webp" alt=""><figcaption>${I.hero.src}</figcaption></figure></section></div>`;
+  m.dataset.lv = ST.lv; const col = $('.jcol', m);
+  I.secs.forEach((s, i) => { const w = VIEW[s.c] || {}, e = el(`<section class="jsec" id="sec-${s.c}" data-c="${s.c}"><p class="jcode">${MZ.find(s.c).code}　${MZ.find(s.c).n[1]}</p><h2>${s.t}</h2>${w.s ? `<p class="view">${w.s}</p>` : ''}<p class="one">${s.one}</p><div class="full">${s.b}</div>${s.plus ? `<div class="plus"><b>再想深一點　</b>${s.plus}</div>` : ''}${canSay ? '<button class="q rd">唸給我聽</button>' : ''}<div class="fg"></div><div class="ck"></div></section>`); col.append(e);
+    if (typeof s.fig == 'function') s.fig($('.fg', e)); else $('.fg', e).innerHTML = s.fig || ''; const r = $('.rd', e); if (r) r.onclick = () => speak((w.s || '') + $('.one', e).innerText + (ST.lv > 1 ? $('.full', e).innerText : ''));
+    if (s.ck) askOne($('.ck', e), { ...s.ck, c: s.c }, { head: '<small>停一下，想想看</small>', judged: (ok, first) => { const k = ST.ck[s.c] ||= { ok: 0, n: 0 }; k.n++; if (k.f === undefined) k.f = +ok; if (ok) { k.ok = 1; ST.rd[s.c] = 1; } save(); const N = MZ.find(s.c); if (ok) { MZ.touch(4000); mark(); litNote(I.id, N.n); if (!N.L.nodes[N.k][2].length || MZ.node(ST, I.id, N.n).lit) return; const b = $('.ck', e); if (!$('.tost', b)) b.append(el(`<p class="tost sm">讀懂了。再解開${N.n[2].filter(p => !ST.p[I.id]?.[p]).map(p => `<a href="#${I.id}/${p}">「${I.puz.find(z => z.id == p).t}」</a>`).join('和')}，${N.code} 這顆節點星就會亮。</p>`)); } }, done: () => { const n = I.secs[i + 1]; ($('#sec-' + n?.c) || $('.jend', m)).scrollIntoView({ behavior: 'smooth' }); } }); });
+  col.append(el(`<section class="jend" data-c=""><h2>這一段路，你讀到了</h2><ol class="nds"></ol><p class="sm">空心是還沒完成，實心是已經點亮。一顆節點星要讀懂、答對，再解開對應的關卡。</p><p>重點都在這裡了。接下來到島上，把它用出來。</p><div class="row"><button class="b p" data-play>去解這一區的 ${I.puz.length} 個謎</button><button class="b" data-test>會考練習</button>${NX?.np ? `<button class="b" data-next="${NX.id}/read">翻到下一課：${NX.n}</button>` : ''}<a class="b" href="#home">回大島</a><button class="b" data-star>回星盤</button></div></section>`));
+  const mark = () => { $('.nds', m).innerHTML = MZ.lesson(I.id).nodes.map((n, k) => { const s = MZ.node(ST, I.id, n); return `<li class="${s.lit ? 'on' : ''}"><a href="#" data-to="${n[0]}"><b>${MZ.code(I.id, k)} ${n[1]}</b>${n[4]}</a></li>`; }).join(''); }; mark();
+  m.onclick = e => { const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset; if (d.l) { ST.lv = m.dataset.lv = +d.l; save(); $$('[data-l]', m).forEach(x => x.classList.toggle('on', x == b)); } if (d.goal) { ST.goal[I.id] = +d.goal; save(); $$('[data-goal]', m).forEach(x => x.classList.toggle('on', x == b)); toast(['', '好，先把謎題解完', '好，會考練習要答對 8 題', '好，目標 10 題全對'][+d.goal]); } if (d.to) { e.preventDefault(); $('#sec-' + d.to).scrollIntoView({ behavior: 'smooth' }); } if ('play' in d) show('play', true); if ('test' in d) show('test', true); if (d.next) location.hash = d.next; if (d.alt) { alt(+d.alt); } };
+  const base = { v: Z.cam, n: [] }; let cur = null, w = null; const cap = $('.jcap', m);
+  const place = (v, ms) => { const p = innerWidth / innerHeight, k = jrWide() ? (v[2] > 1.25 ? 1.2 : 1.06) : v[2] > 1.25 ? 1.32 : 1.18; w.fly({ x: v[0], z: v[1], d: v[2] * k, y: v[3], p: v[4] }, ms); };
+  const alt = i => { const A = VIEW[cur]?.alt?.[i]; if (!A || !w) return; if (A[1]) place(A[1], 1500); if (A[2] || !A[1]) w.layers(A[2] || {}, A[3]); if (A[4]) $('span', cap).textContent = A[4]; $$('[data-alt]', cap).forEach(b => b.classList.toggle('on', +b.dataset.alt == i)); };
+  /* 記下每一段讀了多久：頁面看得到、一分鐘內有動作才算；不鎖作答 */
+  let t0 = Date.now(), act = t0; const spend = () => { const n = Date.now(), d = Math.min(n - t0, 5000); t0 = n; if (!cur || document.hidden || n - act > 60000) return; ST.rt[cur] = Math.min(3600, Math.round(((ST.rt[cur] || 0) + d / 1000) * 10) / 10); }, alive = () => { act = Date.now(); }, iv = setInterval(spend, 2000); addEventListener('pointerdown', alive); addEventListener('keydown', alive);
+  live(() => { spend(); clearInterval(iv); removeEventListener('pointerdown', alive); removeEventListener('keydown', alive); save(); });
+  const go = (c, ms = 2200) => { if (c === cur && ms) return; spend(); act = Date.now(); cur = c; const s = VIEW[c] || base; JR.notes(s.n || []); if (w) { place(s.v, ms); w.layers(s.L || {}, s.alt?.[0]?.[3] || NE); } cap.hidden = !s.cap && !s.alt; cap.innerHTML = `<span>${s.cap || ''}</span>${s.alt ? `<div>${s.alt.map((a, i) => `<button class="q ${i ? '' : 'on'}" data-alt="${i}">${a[0]}</button>`).join('')}</div>` : ''}`; };
+  JR = { on: true, notes: L => notes(L) }; let tk = 0; const pick = () => { tk = 0; act = Date.now(); for (const e of $$('.jsec .ck', m)) { const c = e.parentNode.dataset.c; if (!ST.rd[c] && (ST.rt[c] || 0) > 3 && e.getBoundingClientRect().top < innerHeight * .8) { ST.rd[c] = 1; save(); } } const y = innerHeight * (jrWide() ? .52 : .68); let c = ''; for (const e of $$('section[data-c]', m)) if (e.getBoundingClientRect().top <= y) c = e.dataset.c; go(c); }, sc = () => { if (!tk) tk = requestAnimationFrame(pick); }; live(() => { removeEventListener('scroll', sc); removeEventListener('resize', sc); JR = null; notes([]); document.documentElement.classList.remove('injr'); if (WD) { WD.wheel(1); WD.layers({}); WD.pause = true; } });
+  const c0 = Z.cam; w = await world($('.jscene', m), { x: c0[0], z: c0[1], d: c0[2] * 1.5, y: c0[3] - .35, p: c0[4] }); if (!m.isConnected) return; w?.wheel(0); if (!w) { $('.jscene', m).classList.add('flat'); document.documentElement.classList.add('flatjr'); } go('', 0); if (w) place(base.v, 2600); addEventListener('scroll', sc, { passive: true }); addEventListener('resize', sc); pick(); }

@@ -1,6 +1,6 @@
 /* ===== 和學習星盤連線 =====
    在星盤裡打開時：用帳號代碼分開每個人的紀錄；過關時請星盤點亮星星、記下成績。帳號只以代碼傳進來，不會送到別的地方 */
-const HOST = window.parent !== window ? window.parent : null, STARMAP = 'https://script.google.com/macros/s/AKfycbyN7nshB4mNe_DS0A7dkKmGGeMZ6Lo5Tjr8SqnXyqTYd_ZOwcR3NwEb88C4vtWznAj8/exec', LINK = (n => n >= 1 && n <= 6 ? n : 0)(Math.floor(+new URLSearchParams(location.search).get('l')));
+const HOST = window.parent !== window ? window.parent : null, STARMAP = '../star/', LINK = (n => n >= 1 && n <= 6 ? n : 0)(Math.floor(+new URLSearchParams(location.search).get('l')));
 let linked = false; const tell = m => { if (HOST && linked) HOST.postMessage(m, '*'); };
 /* 星級：節點全部做完，白環答對八成是 1，再過琥珀環是 2，再過金環是 3 */
 const starOf = n => { if (doneN(n) < nN(n)) return 0; let v = 0; while (v < 3 && slot(n).r[v] && slot(n).r[v] - 1 >= Math.round(LS[n].rounds[v].length * .8)) v++; return v; };
