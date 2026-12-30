@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const main = $('main'), stage = $('.stage'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; EA.calm = calm;
 let KEY = 'mz-geo8a'; const ST = {}; try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { }
-ST.L ||= {}; ST.c ||= {}; ST.self ||= {}; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
+ST.L ||= {}; ST.c ||= {}; ST.self ||= {}; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } self.saved?.(); };
 const slot = n => { const s = ST.L[n] ||= {}; s.n ||= {}; s.r ||= [0, 0, 0]; return s; }, today = () => new Date().toLocaleDateString('zh-TW');
 const mix = a => a.map((t, i) => [Math.random(), t, i]).sort((x, y) => x[0] - y[0]), shuf = a => mix(a).map(x => x[1]);
 const word = h => h.replace(/\[([^\]<>]+)\]/g, '<button class="word">$1</button>'), CN = ['一', '二', '三', '四', '五', '六'];

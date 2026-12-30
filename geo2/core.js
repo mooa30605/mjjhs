@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const main = $('main'), stage = $('.stage'), fx = $('.fx'), cap = $('.cap');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let KEY = 'mz-geo7b'; const ST = {}; try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-ST.L ||= {}; ST.bad ||= []; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+ST.L ||= {}; ST.bad ||= []; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} self.saved?.(); };
 const LS = {}, G = (lo, la) => TW.un(...TW.ll(lo, la));
 let L = null, S = null, N = 0; // 目前這一課
 const slot = n => { const s = ST.L[n] ||= {}; s.n ||= {}; s.lv ||= 1; s.lamps ||= []; return s; };
