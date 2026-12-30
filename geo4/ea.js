@@ -15,8 +15,10 @@ const EA = (() => {
   const cell = (c, cw, X, Y, w, h, f) => { const A = new Float32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) A[j * w + i] = f(c[((Y + j) * cw + X + i) * 4]); return A; };
   E.h = (u, v) => HT ? bil(HT, hw, hh, u, v) : 0; E.height = () => ({ w: hw, h: hh, HT });
   const mon = (i, f) => { const c = px(i); CW = i.width / 4; CH = i.height / 3; return Array.from({ length: 12 }, (_, m) => cell(c, i.width, m % 4 * CW, (m >> 2) * CH, CW, CH, f)); };
-  E.rain = () => RM ||= img(DIR + 'rain.webp').then(i => RD = mon(i, v => (v / 255) ** 2 * 900));
-  E.temp = () => TM ||= img(DIR + 'temp.webp').then(i => TD = mon(i, v => v / 255 * 90 - 40));
+  /* 圖還沒到，人已經換到別的地圖，就不要再算 */
+  const still = i => { const me = E.rg; return i.then(v => E.rg === me ? v : new Promise(() => { })); };
+  E.rain = () => RM ||= still(img(DIR + 'rain.webp')).then(i => RD = mon(i, v => (v / 255) ** 2 * 900));
+  E.temp = () => TM ||= still(img(DIR + 'temp.webp')).then(i => TD = mon(i, v => v / 255 * 90 - 40));
   /* 一個地方十二個月的雨和氣溫；要先等 rain()、temp() */
   E.clim = (u, v) => ({ r: RD.map(a => bil(a, CW, CH, u, v)), t: TD.map(a => bil(a, CW, CH, u, v)) });
   E.climOk = () => !!(RD && TD);

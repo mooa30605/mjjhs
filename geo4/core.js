@@ -23,7 +23,7 @@ const grad = (t, a, b, c) => `<span>${a}</span><i style="background:linear-gradi
 /* ---- 圖層 ---- */
 const ramp = (R, v) => { for (let i = 1; i < R.length; i++) if (v <= R[i][0]) { const a = R[i - 1], b = R[i], t = clamp((v - a[0]) / (b[0] - a[0]), 0, 1); return a.slice(1).map((q, k) => lerp(q, b[k + 1], t)); } return R.at(-1).slice(1); };
 const RR = [[0, 226, 200, 150, 190], [50, 222, 204, 158, 176], [110, 178, 196, 178, 150], [200, 112, 158, 172, 178], [320, 62, 112, 146, 204], [480, 34, 74, 114, 222], [800, 24, 44, 80, 235]];
-let landK = null; EA.onuse = () => { landK = null; WB = null; }; const LWH = () => [480, Math.round(480 * EA.AR)], isLand = (w, h) => { if (landK) return landK; landK = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) landK[j * w + i] = EA.h((i + .5) / w, (j + .5) / h * EA.AR) > 1.5; return landK; };
+let landK = null; EA.onuse = () => { landK = null; WB = null; bk = ''; /* 換過地圖再回來，要重新載入，不然名字沒有位置 */ }; const LWH = () => [480, Math.round(480 * EA.AR)], isLand = (w, h) => { if (landK) return landK; landK = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) landK[j * w + i] = EA.h((i + .5) / w, (j + .5) / h * EA.AR) > 1.5; return landK; };
 const ringPath = (x, R) => { x.beginPath(); R.forEach(r => { for (let i = 0; i < r.length; i += 2) i ? x.lineTo(r[i], r[i + 1]) : x.moveTo(r[i], r[i + 1]); x.closePath(); }); };
 const riv = () => GEO.riv || WD.riv;
 const LY = {
