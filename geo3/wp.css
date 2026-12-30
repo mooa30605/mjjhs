@@ -1,0 +1,27 @@
+/* 詞和圖互相指 */
+.wpon{background:#8F4330!important;color:#FFFDF6!important;text-decoration-color:#0000!important;border-bottom-color:#0000!important;box-shadow:0 0 0 4px #8F4330;border-radius:1px}
+.word.wpon{background-clip:content-box!important;box-shadow:none}
+.wpt{position:absolute;z-index:70;max-width:min(27em,calc(100vw - 24px));background:#2B3235;color:#F8F5EC;padding:12px 18px;border-radius:3px;font-size:17px;line-height:1.75;box-shadow:0 8px 22px -8px #000A}
+.wpc{position:absolute;z-index:2100;left:28px;right:28px;top:74px;max-width:660px;margin:auto;color:#2B3235;pointer-events:none}
+.wph{display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:100%;background:#F6F3EBF2;padding:12px 12px 12px 20px;border-left:4px solid #8F4330;border-radius:2px;pointer-events:auto}
+.wph b{font:900 23px/1.4 var(--title);display:block}.wph p{margin:0;font-size:17px;line-height:1.65}.wph .wpd{color:#5A625E;font-size:16px}.wpx{flex:none;margin-left:auto;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:none;font-size:26px;line-height:1;color:#2B3235;cursor:pointer}
+.wpc.f{background:#F6F3EB;border-radius:3px;box-shadow:0 14px 44px -18px #0009;pointer-events:auto;top:max(74px,14vh);padding:8px 18px 16px}.wpc.f .wph{width:auto;background:none;padding-left:12px;margin:6px 0 10px}
+.wpf svg,.wpf img{display:block;width:100%;height:auto;max-height:60vh;border-radius:2px}.wpf img{object-fit:cover}.wpf text{font-family:var(--serif)}.wpf text.h{font-family:var(--title);font-weight:900}.wps{margin:8px 0 0;font-size:14px;color:#6A716C}
+.wpa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+.wpw{cursor:pointer;pointer-events:auto!important}.wpw b,span.wpw,text.wpw{text-decoration:underline dotted #8F4330 2px;text-underline-offset:4px}
+.wping .stage .cap,.wping .stage .wz,.wping .jcap{display:none}.wpfig .mks,.wpfig .fx{visibility:hidden}.wpfig .stage .note{display:none}
+/* 手機、平板：圖在上方 */
+.wpn .wpc{left:0;right:0;top:0;max-width:none;z-index:2100}
+.wpn .wph{width:auto;max-width:none;padding:6px 4px 6px 14px;gap:6px}
+.wpn .wph b{font-size:18px;display:inline;margin-right:.6em}
+.wpn .wph p{display:inline;font-size:15.5px;line-height:1.5}
+.wpn .wph .wpd{display:block}
+.wpn .wpt{font-size:16.5px;padding:10px 16px;line-height:1.65}
+.wpn .wpc.f{top:0;bottom:0;box-shadow:none;border-radius:0;padding:0;display:flex;flex-direction:column}
+.wpn .wpc.f .wph{margin:0;padding:6px 4px 4px 12px;flex:none}
+.wpn .wpf{flex:1;min-height:0;display:flex;padding:0 8px 6px}
+.wpn .wpf svg,.wpn .wpf img{height:100%;max-height:none;object-fit:contain}
+.wpn .wps{margin:0;padding:0 14px 4px;font-size:13px;line-height:1.4}
+/* 八上：範圍的說明，沒有定點 */
+.dl.lb{padding:4px 12px;background:#F6F3EBE0;border-radius:3px;text-shadow:none}.dl.lb::after{display:none}.dl.lb small{background:none}
+.wping .dl.hot b{background:#8F4330;color:#FFFDF6;padding:2px 10px;border-radius:3px;text-shadow:none;width:max-content;margin:0 auto}

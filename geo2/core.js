@@ -14,7 +14,7 @@ const HM = [46.5, 93.4];
 
 let T = null, off = [0, 0], glow = [], topping = false, cur = '', flying = 0, bars3 = null;
 const uv = m => TW.pc(...m.at);
-function marks(list) { const layer = $('.mks'); layer.innerHTML = ''; const K = list.map(m => { const el = document.createElement(m.on !== undefined ? 'button' : 'div'), [x, z] = uv(m); el.className = 'dl ' + (m.c || ''); el.innerHTML = `<b>${m.t}</b>${m.s ? `<small>${m.s}</small>` : ''}`; if (m.on !== undefined) el.dataset.pin = m.on; layer.append(el); return { x, z, el, far: m.far, lift: m.lift ?? (m.c === 'geo' ? .002 : .008) }; }); T?.marks(K); T?.redraw(); }
+function marks(list) { const layer = $('.mks'); layer.innerHTML = ''; const K = list.map(m => { const el = document.createElement(m.on !== undefined ? 'button' : 'div'), [x, z] = uv(m); el.className = 'dl ' + (m.c || ''); el.innerHTML = `<b>${m.t}</b>${m.s ? `<small>${m.s}</small>` : ''}`; if (m.on !== undefined) el.dataset.pin = m.on; layer.append(el); return { x, z, el, far: m.far, lift: m.lift ?? (m.c === 'geo' ? .002 : .008) }; }); T?.marks(K); T?.redraw(); if (L && typeof WP !== 'undefined') WP.link(layer, WP.on); }
 const small = () => stage.clientHeight < 450;
 const camOf = c => { const [x, z] = TW.pc(c[0], c[1]); return { x, z, d: Math.max(.2, T.full().d * (small() ? 1.16 : 1) * (c[2] === 1 ? 1 : 1.12) / c[2]), p: c[3] ?? .95, y: c[4] ?? 0 }; };
 const pin = (t, at, s, c) => ({ t, at, s, c }), me = c => pin('滿州', HM, '', c);

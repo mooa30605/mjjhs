@@ -76,7 +76,7 @@ function end() {
   b.innerHTML = S.star ? `<h2>地上亮一盞燈，天上亮一顆星。</h2><div class="sky">${skySVG()}</div><figure class="duo"><div><i style="--x:${N - 1};--y:0" role="img" aria-label="${L.name}十五歲的素描"></i><i style="--x:${N - 1};--y:1" role="img" aria-label="${L.name}現在的素描，五十年後"></i></div><figcaption><span>民國 65 年</span><span>現在</span></figcaption></figure><button class="desk1" data-letter="reply">${envHTML('老師', { cls: 'new', pm: S.pass || '' })}<span><b>${L.name}回信了</b>${L.replyNote}<em>拆開來看</em></span></button><p>照片裡，${L.name}的臉清楚了。<b>${L.face}</b></p>${photo()}<div class="row">${nx}<button class="go s" data-top>回總覽</button></div>` : `<h2>等${L.name}的回信</h2><div class="sky">${skySVG()}</div><p>已經解開 ${count()} 個節點${S.sent ? '，信也送到了' : ''}。${S.sent ? '到「作答」答對 8 題，' : '把信送到，再到「作答」答對 8 題，'}這顆星就會亮起來。</p><div class="row"><button class="go" data-tab="test">去作答</button></div>`;
 }
 let VIEW = {};
-const reView = () => VIEW[cur]?.(), goSec = id => { if (id === cur || !VIEW[id] || flying || topping || document.body.classList.contains('cine')) return; cur = id; fx.innerHTML = ''; tapMap = null; VIEW[id](); };
+const reView = () => VIEW[cur]?.(), goSec = id => { if (WP.on || id === cur || !VIEW[id] || flying || topping || document.body.classList.contains('cine')) return; cur = id; fx.innerHTML = ''; tapMap = null; VIEW[id](); };
 const spot = () => { if (topping || document.body.classList.contains('testing')) return; const y = innerHeight * (innerWidth <= 900 ? .64 : .5), e = $$('section').find(e => { const q = e.getBoundingClientRect(); return q.top <= y && q.bottom > y; }); if (e) goSec(e.id); };
 function viewsOf() {
   VIEW = { 's-open': () => { view('day', HOME, [{ t: '滿州', s: '老教室', at: HM, c: 'hot' }], N === 1 ? '恆春半島的東邊，就是滿州。秋天有灰面鵟鷹飛過。' : ''); glow = [HM]; }, 's-letter': () => view('night', HOME, [me()], N === 1 ? '天黑了，滿州只有幾點光。有一盞，整夜都沒有關。' : ''),
@@ -110,6 +110,7 @@ function open(n, t = 'read', id) { main.onclick = null; bbOff(); N = n; L = LS[n
 function room(k) { main.onclick = null; bbOff(); L = S = null; N = 0; topping = false; cur = k; fx.innerHTML = ''; tapMap = null; document.body.className = 'room'; $('nav.tabs').hidden = true; $('.tip').hidden = true; VIEW = {}; ROOM[k](); place0(); scrollTo(0, 0); bar(); }
 const last = () => { stars().length === 6 && !(ST.lampat && ST.stay?.ok) ? room('lamp') : 0; };
 
+Object.assign(WP, { bp: 901, sel: 'main .word', ready: () => !!L && document.body.className.split(' ').every(c => !['topping', 'testing', 'cine', 'reading', 'room'].includes(c)), words: () => L?.words, pics: () => PICS2[N], stage: () => stage, world: () => $('.world'), at: (q, up) => T?.at(...TW.pc(...q), up || .01), map: o => { fx.innerHTML = ''; const sm = innerWidth <= 900, c = o.cam.slice(); if (sm) c[2] *= .82; view('day', c, o.pins, '', 1500); if (sm) off = [0, .26]; }, back: () => { fx.innerHTML = ''; reView(); spot(); } });
 addEventListener('scroll', bar, { passive: true });
 let rz, rw = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === rw) return; rw = innerWidth; place0(); topping ? coverView() : reView(); }, 200); });
 document.addEventListener('click', e => {
