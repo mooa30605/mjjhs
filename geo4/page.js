@@ -122,7 +122,7 @@ document.addEventListener('click', e => { const q = s => e.target.closest(s); le
   if (!q('.stage') && !q('.tip')) hideWord(q('button') && !q('section.sc') ? 0 : 1);
   if (b = q('[data-go]')) return go(b.dataset.go); if (b = q('[data-z]')) return EA.zoom(+b.dataset.z);
   if (b = q('.lv button')) { const y = b.getBoundingClientRect().top; setLv(b.dataset.lv); return scrollBy(0, b.getBoundingClientRect().top - y); }
-  if (b = q('.tog [data-t]')) { const g = b.parentNode, o = LS[NO].nodes.find(o => o.k === g.dataset.k); $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); return view({ ...o.tog[+b.dataset.t][1](), stay: cur === o.k ? 1 : 0 }, 700); }
+  if (b = q('.tog [data-t]')) { const g = b.parentNode, o = LS[NO].nodes.find(o => o.k === g.dataset.k); const w = o.tog[+$('[aria-pressed=true]', g).dataset.t][1](), z = o.tog[+b.dataset.t][1](), ck = q => q.rg + '|' + q.cam; $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); return view({ ...z, stay: cur === o.k && !z.plate && !w.plate && ck(w) === ck(z) ? 1 : 0 }, 900); }
   if (b = q('[data-see]')) { const k = b.dataset.see; if ($('#s-' + k)) return $('#s-' + k).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); return go(`${NO}/read/${k}`); }
   if (b = q('[data-tab]')) return go(`${NO}/${b.dataset.tab}`); if (b = q('[data-round]')) return round(NO, +b.dataset.round); if (q('[data-free]')) { slot(NO).free = 1; save(); return test(NO); }
   if (b = q('[data-prac]')) { const k = b.dataset.prac; NO = CON[k].n; if (location.hash === `#${NO}/review` && LS[NO].rounds) return practice(k); PRAC = k; return go(`${NO}/review`); }
