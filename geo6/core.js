@@ -1,0 +1,63 @@
+/* ===== 共用：紀錄、紙色地圖的圖層、線、小圖 ===== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const main = $('main'), stage = $('.stage'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; EA.calm = calm;
+let KEY = 'mz-geo9b'; const ST = {}; try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { }
+const SHAPE = () => ['L', 'c', 'self', 'due', 'why', 'g'].forEach(k => ST[k] ||= {}); SHAPE(); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } self.saved?.(); };
+const slot = n => { const s = ST.L[n] ||= {}; s.n ||= {}; s.r ||= [0, 0, 0]; return s; }, today = () => new Date().toLocaleDateString('zh-TW');
+const mix = a => a.map((t, i) => [Math.random(), t, i]).sort((x, y) => x[0] - y[0]), shuf = a => mix(a).map(x => x[1]);
+const word = h => h.replace(/\[([^\]<>]+)\]/g, '<button class="word">$1</button>'), CN = ['一', '二', '三', '四', '五', '六', '七'];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sum = a => a.reduce((x, y) => x + y, 0), num = v => Math.round(v).toLocaleString('en-US');
+
+/* ---- 圖版：地圖、示意圖、圖說 ---- */
+const MZ = [120.84, 22.03], HC = [120.75, 22.0], RD_ = Math.PI / 180;
+let bk = '', bp = null; const boot = () => { if (bk !== EA.rg) { const me = bk = EA.rg, ld = $('.ld'); ld.hidden = false; bp = EA.boot($('.map')).then(() => { if (me === EA.rg) { ld.hidden = true; stage.classList.add('on'); } }); } return bp; };
+function marks(L) { const box = $('.mks'); box.innerHTML = ''; EA.marks(L.filter(m => m && (!m.w || wide())).map(m => { const wd = m.t !== WPN && LS[NO]?.words?.[m.t], e = document.createElement(wd ? 'button' : 'div'), [u, v] = EA.un(...m.at); e.className = 'dl ' + (m.c || '') + (wd ? ' lk' : '') + (m.t === WPN ? ' me' : ''); e.innerHTML = `<b>${m.t}</b>${m.s ? `<small>${m.s}</small>` : ''}`; if (wd) e.dataset.word = m.t; box.append(e); return { u, v, el: e, up: m.up || 0 }; })); }
+const wide = () => innerWidth > 960;
+/* 一個畫面：鏡頭、圖層、立牌、會動的東西、圖說、圖例。plate 是示意圖，蓋在地圖上。n 區轉鏡頭，讓那條經線朝向自己 */
+let VW = 0, WPN = ''; const CAMS = { z: [120.82, 22.05, 1.3, 1.12, 0], t: [120.85, 23.6, 1.36, 1.2, 0] }, turnTo = lo => ((lo - 100 + 540) % 360 - 180) * RD_;
+const A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, TOWN = (n, at, c = 'geo', s) => ({ t: n, at, c, s }), LAB = (t, at, c = 'area', s) => ({ t, at, c, s }), BIG = m => ({ ...m, w: 1 }), IS = (...a) => n => a.includes(n);
+async function view(o, ms = 1700) { if (!o) return; const id = ++VW, P = $('.plate'), rg = o.rg || LS[NO]?.rg || 'z'; if (!o.wp) WPN = ''; stage.classList.toggle('wp', !!o.wp); $('.wt').innerHTML = o.wp || ''; $('.pin').innerHTML = o.pin || ''; stage.classList.toggle('hp', !!o.pin); stage.classList.toggle('pw', !!o.pw); stage.classList.toggle('plt', !!o.plate); if (o.plate) { if (P.dataset.k !== o.plate.k) { P.dataset.k = o.plate.k; P.innerHTML = o.plate.h; } o.plate.on?.(P); } $('.cap').innerHTML = o.cap || ''; $('.lg').innerHTML = o.lg || ''; if (o.plate) { if (EA.ready) { EA.run(0); marks([]); } return; }
+  const sw = EA.rg !== rg; if (sw) { $('.mks').innerHTML = ''; try { await EA.use(rg); } catch (e) { $('.ld').hidden = false; $('.ld').textContent = '地圖沒有載完，可能是網路斷了。重新整理一次就好。'; return; } if (id !== VW) return; } await boot(); if (id !== VW) return;
+  const [lo, la0, d, p = 1.2, y = 0] = o.cam || CAMS[rg], side = !wide() && o.wp && o.pin && !o.pw ? .13 * d : 0, up = wide() ? 0 : (o.wp ? (o.pw ? 0 : 4.2) * d : .9) * (GEO.x1 - GEO.x0) / 6400, [u0, v0] = EA.un(lo, la0 + up - (!wide() && innerWidth > 600 && d > 1.2 && rg === 't' ? .14 : 0)), mp = $('.map'), k = mp.clientWidth / mp.clientHeight, D = d * clamp(1.3 / k, 1, 1.6) * (o.wp && !wide() ? 1.1 : 1) * (!wide() && innerWidth > 600 && d > 1.2 ? (o.wp ? 1.12 : 1.26) : 1), sh = wide() ? 0 : o.dn ? -o.dn * D : 0, u = u0 + side - sh * Math.sin(y), v = v0 - sh * Math.cos(y); EA.hook.tap = null; EA.layer(o.layer || null); marks(o.marks || []); const R = [].concat(o.run || []); EA.hook.over = R.length || o.over ? (x, E) => { R.forEach(r => r.draw(x, E)); o.over?.(x, E); } : null; EA.run(R.some(r => r.step) ? (dt, t) => R.forEach(r => r.step?.(dt, t)) : 0); EA.hook.tap = o.tap || null; stage.classList.toggle('tap', !!o.tap); o.on?.(); if (!o.stay) { const w = Math.PI * 2, Y = EA.K.y + (((y - EA.K.y) % w + w * 1.5) % w - Math.PI); EA.fly({ x: u, z: v, d: D, p, y: Y, e: o.ex || 1 }, sw ? 0 : ms); } }
+const grad = (t, a, b, c) => `<span>${a}</span><i style="background:linear-gradient(90deg,${c})"></i><span>${b}</span><em>${t}</em>`, keys = a => a.map(([c, t]) => `<span><u style="background:${c}"></u>${t}</span>`).join('');
+
+/* ---- 圖層 ---- */
+const ramp = (R, v) => { for (let i = 1; i < R.length; i++) if (v <= R[i][0]) { const a = R[i - 1], b = R[i], t = clamp((v - a[0]) / (b[0] - a[0]), 0, 1); return a.slice(1).map((q, k) => lerp(q, b[k + 1], t)); } return R.at(-1).slice(1); };
+let landK = null; EA.onuse = () => { landK = null; bk = ''; }; const LWH = () => [480, Math.round(480 * EA.AR)], isLand = (w, h) => { if (landK) return landK; landK = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) landK[j * w + i] = EA.h((i + .5) / w, (j + .5) / h * EA.AR) > 1.5; return landK; };
+const ringPath = (x, R) => { x.beginPath(); R.forEach(r => { for (let i = 0; i < r.length; i += 2) i ? x.lineTo(r[i], r[i + 1]) : x.moveTo(r[i], r[i + 1]); x.closePath(); }); };
+const LY = {
+  /* 國家：f(名字) 回傳顏色；沒有就不畫 */
+  ctry: (f, line = 'rgba(31,43,40,.6)', k = 'ctry') => x => { x.lineJoin = 'round'; GEO[k].forEach(([n, R]) => { const c = f(n); if (!c) return; ringPath(x, R); x.fillStyle = c; x.fill(); if (line) { x.strokeStyle = line; x.lineWidth = 1.3; x.stroke(); } }); },
+  /* 只留下要看的國家，其他地方變暗 */
+  spot: (f, tint, k = 'ctry') => x => { x.fillStyle = 'rgba(236,239,229,.6)'; x.fillRect(0, 0, EA.W, EA.H); x.lineJoin = 'round'; const R = (GEO[k] || GEO.ctry).filter(([n]) => f(n)); x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; R.forEach(a => { ringPath(x, a[1]); x.fill(); }); x.globalCompositeOperation = 'source-over'; R.forEach(a => { ringPath(x, a[1]); x.fillStyle = tint?.(a[0]) || 'rgba(180,55,42,.34)'; x.fill(); x.strokeStyle = '#B4372A'; x.lineWidth = 1.7; x.stroke(); }); },
+  dim: x => { x.fillStyle = 'rgba(236,239,229,.46)'; x.fillRect(0, 0, EA.W, EA.H); },
+  /* 氣候區：f(代碼) 回傳 [r,g,b,a] */
+  kz: (Z, f) => x => EA.field(x, Z.w, Z.h, (i, j, k) => f(Z.A[k]) || 0),
+  /* 照經緯度、高度上色 */
+  ll: f => x => { const w = 300, h = Math.round(w * EA.AR); EA.field(x, w, h, (i, j) => { const u = (i + .5) / w, v = (j + .5) / h * EA.AR, z = EA.h(u, v), p = EA.ll(u, v); return f(p[0], p[1], z, u, v) || 0; }); },
+  both: (...f) => x => f.forEach(g => g?.(x))
+};
+/* ---- 線：經緯度折線，補密一點，貼在地圖上 ---- */
+const curve = P => { const o = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], d = P[i + 2] || c; for (let k = 0; k < 8; k++) { const t = k / 8, h = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); o.push([h(0), h(1)]); } } o.push(P.at(-1)); return o; };
+const dense = P => { const o = []; for (let i = 0; i < P.length - 1; i++) { const a = EA.un(...P[i]), b = EA.un(...P[i + 1]), n = Math.max(2, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) * 130)); for (let k = 0; k < n; k++) o.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); } o.push(EA.un(...P.at(-1))); return o; };
+const stroke = (x, E, P, n = P.length) => { x.beginPath(); for (let i = 0; i < n; i++) { const q = E.at(P[i][0], P[i][1], 500); x[i ? 'lineTo' : 'moveTo'](q[0], q[1]); } };
+const road = (path, o = {}) => { let P; return { draw(x, E) { P ||= dense(path); x.lineCap = x.lineJoin = 'round'; x.setLineDash([]); stroke(x, E, P); x.strokeStyle = `rgba(246,248,240,${o.off ? .4 : .8})`; x.lineWidth = o.off ? 3.4 : 5; x.stroke(); stroke(x, E, P); x.setLineDash(o.dash || []); x.strokeStyle = o.col || '#B4372A'; x.globalAlpha = o.off ? .5 : 1; x.lineWidth = 2.2; x.stroke(); x.setLineDash([]); x.globalAlpha = 1; } }; };
+/* 一條線慢慢伸出去，頭上有箭頭 */
+const grow = (path, col, ms = 1800) => { let P, t = calm ? 1 : 0; return { step(dt) { t = Math.min(1, t + dt * 1000 / ms); }, draw(x, E) { P ||= dense(path); const n = Math.max(2, Math.round(P.length * t)); x.lineCap = 'round'; stroke(x, E, P, n); x.strokeStyle = 'rgba(246,248,240,.8)'; x.lineWidth = 6; x.stroke(); stroke(x, E, P, n); x.strokeStyle = col; x.lineWidth = 3; x.stroke(); const a = E.at(...P[n - 1], 500), b = E.at(...P[Math.max(0, n - 3)], 500), g = Math.atan2(a[1] - b[1], a[0] - b[0]); x.save(); x.translate(a[0], a[1]); x.rotate(g); x.beginPath(); x.moveTo(9, 0); x.lineTo(-5, 6); x.lineTo(-5, -6); x.closePath(); x.fillStyle = col; x.fill(); x.restore(); } }; };
+/* 不規則的橢圓範圍，畫示意的產區用 */
+const ELL = (lo, la, x, y, rx, ry) => { const a = (lo - x) / rx, b = (la - y) / ry, t = Math.atan2(b, a); return a * a + b * b < 1 + .15 * Math.sin(3 * t + x) + .1 * Math.sin(5 * t + y) + .06 * Math.sin(9 * t + x + y); };
+/* ---- 照片小圖、示意圖、河流、氣候圖 ---- */
+const PH = (src, alt, cap, cr) => `<figure><img src="a/${src}.webp" width="600" height="400" alt="${alt}"><figcaption>${cap}<small>${cr}</small></figcaption></figure>`, SAT = (n, alt, cap, y = 2023) => PH('v_' + n, alt, cap, `衛星影像，Copernicus Sentinel，${y} 年`);
+const PWM = () => !wide(), SVX = (h, label, body) => `<svg viewBox="0 0 400 ${h}" style="font-size:${innerWidth < 700 ? 24 : 18}px" role="img" aria-label="${label}">${body}</svg>`;
+const flw = (...a) => `<div class="flw">${a.map(([k, b, t]) => k === 'to' ? `<i>${b}</i>` : `<div class="${k}"><b>${b}</b>${t}</div>`).join('')}</div>`;
+const river = (n, col = '#7FC3E0', w = 3) => x => { x.lineCap = x.lineJoin = 'round'; for (const [c, k] of [['rgba(246,248,240,.8)', w + 2.6], [col, w]]) { x.strokeStyle = c; x.lineWidth = k; (n ? [].concat(n) : Object.keys(GEO.riv)).forEach(q => GEO.riv[q].forEach(r => { x.beginPath(); for (let i = 0; i < r.length; i += 2) x[i ? 'lineTo' : 'moveTo'](r[i], r[i + 1]); x.stroke(); })); } };
+/* 氣候圖：長條是雨，線是氣溫 */
+const climo = (r, t, o = {}) => { const M = o.max || 200, lo = o.lo ?? -20, X = i => 48 + i * 27.5, Y = q => Math.min(q, M) / M * 130, T = q => 150 - (q - lo) / (30 - lo) * 130; return `<svg viewBox="0 0 400 180" role="img" aria-label="${o.label || '每月雨量和氣溫'}">${[0, .5, 1].map(q => `<path d="M34 ${150 - q * 130}H366" stroke="#C3CCB8"/><text x="30" y="${155 - q * 130}" text-anchor="end">${q * M}</text>`).join('')}<path d="M34 ${T(0)}H366" stroke="#6E94A0" stroke-dasharray="3 5"/>${[-40, -20, 0, 20].filter(q => q >= lo).map(q => `<text x="370" y="${T(q) + 5}" class="tc">${q}°</text>`).join('')}${r.map((q, i) => `<rect x="${X(i) - 9}" y="${150 - Y(q)}" width="18" height="${Y(q)}" fill="${o.hot?.includes(i) ? '#2B6377' : '#7FA9B4'}"/>`).join('')}<path d="${t.map((q, i) => `${i ? 'L' : 'M'}${X(i)} ${T(q).toFixed(1)}`).join('')}" fill="none" stroke="#B4372A" stroke-width="3" stroke-linejoin="round"/>${[0, 3, 6, 9, 11].map(i => `<text x="${X(i)}" y="170" text-anchor="middle">${i + 1}月</text>`).join('')}</svg>`; };
+const v3 = ([lo, la]) => [Math.cos(la * RD_) * Math.cos(lo * RD_), Math.cos(la * RD_) * Math.sin(lo * RD_), Math.sin(la * RD_)], kmll = (a, b) => 6371 * Math.acos(clamp(v3(a).reduce((s, q, i) => s + q * v3(b)[i], 0), -1, 1));
+/* 點在哪一國裡面 */
+const ctryAt = (u, v, k = 'ctry') => { const X = u * EA.W, Y = v / EA.AR * EA.H; for (const [n, R] of GEO[k]) { let c = 0; for (const r of R) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > Y !== r[j + 1] > Y && X < (r[j] - r[i]) * (Y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c ^= 1; if (c) return n; } return ''; };
+const dot = (x, a, col, r = 8) => { x.beginPath(); x.arc(a[0], a[1], r, 0, 7); x.fillStyle = col; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#F6F8F0'; x.stroke(); };
+const dots = L => ({ draw: (x, E) => L.forEach((p, i) => dot(x, E.at(p[0], p[1], 300), p[2], i === L.length - 1 ? 10 : 7)) });
+
+const PL = (d, s = '#1F2B28', w = 2.5, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`, PF = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`, PT = (x, y, t, a = 'middle', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}" ${c ? `style="fill:${c}"` : ''}>${t}</text>`, PC = t => `<p class="pc">${t}</p>`;
+const hbars = (R, mx) => `<div class="cbx">${R.map(([t, v, l, c]) => `<p><span>${t}</span><i><u style="width:${v / mx * 100}%;background:${c || '#2B6377'}"></u></i><b>${l}</b></p>`).join('')}</div>`;
