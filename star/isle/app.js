@@ -74,6 +74,9 @@ async function route() { const [id, sub] = location.hash.slice(1).split('/'); $(
   if (!$('.bar')) $('#app').innerHTML = '<p style="padding:40px 20px">正在走進關卡…</p>'; try { await getIsle(id); if (location.hash.slice(1).split('/')[0] != id) return; EXTRA[id] ? EXTRA[id]() : renderIsle(ISLES[id]); scrollTo(0, 0); if (ISLES[id] && !EXTRA[id]) ISLES[id].open(sub || 'read'); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="wrap" style="padding:40px 20px"><h2>這一區的檔案沒有載入成功</h2><p>請重新整理，或先去別的地方。</p><button class="b" data-home>← 回大島</button></div>'; } }
 const EXTRA = {};
 document.addEventListener('click', e => { if (e.target.closest('[data-star]')) { e.preventDefault(); e.stopPropagation(); toStar(); } }, true);
+/* 整座島的學習時間；左邊章節色塊要知道現在在哪一節 */
+MZ.clock('a', window, c => { MZ.tick(ST, c); MZ.store(ST, ACC); MZ.touch(240000); });
+self.TAGAT = () => { const [l, s] = location.hash.slice(1).split('/'), L = MZ.lesson(l); if (!L) return [0, 0]; const y = innerHeight * (innerWidth > 1000 ? .52 : .68); let c = ''; for (const e of $$('.jcol section[data-c]')) if (e.offsetParent && e.getBoundingClientRect().top <= y) c = e.dataset.c; if (s && s != 'read' && s != 'test') c = L.nodes.find(n => n[0] == s || n[2].includes(s))?.[0] || c; return [+l[1], s == 'test' ? 0 : L.nodes.findIndex(n => n[0] == c) + 1]; };
 addEventListener('mz-sync', () => { ST = { ...ST, ...MZ.pack(MZ.load()) }; });
 addEventListener('hashchange', route); addEventListener('keydown', e => { if (e.key == 'Escape' && $('.world')) { if (!$('.panel').hidden) shutPanel(); else if (focus) pick(null); } });
 route();
