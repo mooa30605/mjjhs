@@ -11,3 +11,5 @@
 
 星空資料來自 [d3-celestial](https://github.com/ofrohn/d3-celestial)（BSD-3-Clause, Olaf Frohn）。
 月面照片：NASA/GSFC/Arizona State University，月球勘測軌道衛星廣角相機拼圖（公有領域，[維基共享資源](https://commons.wikimedia.org/wiki/File:LRO_WAC_Nearside_Mosaic.jpg)）。月亮的明暗照當天月齡算，位置和移動是示意，不是當晚的真實位置。
+
+天際線的山名（star/sky.js 的 PK）：只標從滿州國中（北緯 22.0249、東經 120.8394）看得到的山。有沒有被擋住，是用 AWS Terrain Tiles 地形算視線得到的。山的位置取自 OpenStreetMap（© OpenStreetMap contributors，ODbL）；海拔核對過健行筆記等登山紀錄。豬老束山的海拔只有 OpenStreetMap 一個出處。

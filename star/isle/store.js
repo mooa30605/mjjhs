@@ -54,6 +54,9 @@ const MZ = (() => {
   const store = (st, a) => put(KEY(a), st);
   const setMe = m => { me = m || { acc: '', role: 'guest' }; LS('sessionStorage', 'mz-me', me.acc ? me : null); };
 
+  /* 老師看學生畫面：換成一個沒有通行碼的學生身分，紀錄只在這台裝置。1 開始、0 回來、2 清空（換一個新的編號） */
+  const sim = n => { const t = me.sim || me; if (!n) return me.sim && setMe(t); if (t.role != 'teacher') return; const k = (+get('mz-simn') || 1) + (n > 1 ? 1 : 0); put('mz-simn', k); setMe({ acc: `${t.acc}~sim${k}`, role: 'student', name: '模擬學生', demo: t.demo, sim: t }); };
+
   /* 節點和課的狀態 */
   const code = (l, k) => `${l[1]}-${k + 1}`, lesson = id => LESSONS.find(l => l.id == id), nth = id => CN[id[1] - 1];
   const find = c => { for (const L of LESSONS) { const k = L.nodes.findIndex(n => n[0] == c); if (k >= 0) return { L, k, n: L.nodes[k], code: code(L.id, k) }; } return null; };
@@ -86,15 +89,15 @@ const MZ = (() => {
   /* 送到學校的紀錄表：先排隊，讀完一段或考完一次才送；斷線就留著，下次再送 */
   const QK = () => 'mz-q:' + me.acc; let timer = 0, busy = false;
   const live = () => !!(API && me.token);
-  const event = e => { if (!me.acc || me.demo) return; const q = get(QK()) || []; q.push({ t: Date.now(), ...e }); put(QK(), q.slice(-200)); touch(1500); };
+  const event = e => { if (!me.acc || me.demo || me.sim) return; const q = get(QK()) || []; q.push({ t: Date.now(), ...e }); put(QK(), q.slice(-200)); touch(1500); };
   /* 什麼時候送：點亮節點後 4 秒、考完 1.5 秒；其他小變動最多等一分鐘併成一次，免得全班一起塞車 */
   let due = 0, dirty = false; const touch = (ms = 60000) => { if (!live()) return; dirty = true; const at = Date.now() + ms + Math.random() * ms * .4; if (due && due <= at) return; due = at; clearTimeout(timer); timer = setTimeout(sync, at - Date.now()); };
-  const call = async (action, q = {}) => { const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action, token: me.token, ...q }) }); return r.json(); };
+  const call = async (action, q = {}) => { const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action, token: me.token || me.sim?.token, ...q }) }); return r.json(); };
   const again = () => { due = 0; touch(40000); };
   async function sync() { if (!live() || busy) return; busy = true; due = 0; dirty = false; clearTimeout(timer); try { const ev = get(QK()) || [], r = await call('sync', { progress: pack(load()), events: ev }); if (r.ok) { const left = (get(QK()) || []).slice(ev.length); put(QK(), left.length ? left : null); const st = load(); for (const k of PACK) st[k] = merge(st[k], r.progress?.[k]); store(st); dispatchEvent(new Event('mz-sync')); } else if (r.code == 'login') { setMe(null); dispatchEvent(new Event('mz-out')); } else if (r.retry) again(); } catch (e) { again(); } busy = false; }
   addEventListener('pagehide', () => { if (!live()) return; const ev = get(QK()) || []; if (!(ev.length || dirty) || !navigator.sendBeacon) return; navigator.sendBeacon(API, JSON.stringify({ action: 'sync', token: me.token, progress: pack(load()), events: ev })); });
   addEventListener('online', () => touch(1000));
 
   const refresh = () => { me = LS('sessionStorage', 'mz-me') || { acc: '', role: 'guest' }; };
-  return { API, refresh, LESSONS, LV, CN, EMPTY, today, get me() { return me; }, setMe, KEY, load, store, get, put, code, lesson, nth, find, ofStage, node, state, next, weak, count, mins, hm, clock, tick, exam, merge, pack, event, touch, sync, call, live };
+  return { API, refresh, LESSONS, LV, CN, EMPTY, today, get me() { return me; }, setMe, sim, KEY, load, store, get, put, code, lesson, nth, find, ofStage, node, state, next, weak, count, mins, hm, clock, tick, exam, merge, pack, event, touch, sync, call, live };
 })();
