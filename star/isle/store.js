@@ -72,8 +72,8 @@ const MZ = (() => {
   const weak = (st, n = 3) => LESSONS.flatMap(L => L.nodes.map((x, k) => ({ L, k, c: x[0], name: x[1], code: code(L.id, k), r: node(st, L.id, x).rate }))).filter(x => x.r !== null && x.r < .7).sort((a, b) => a.r - b.r).slice(0, n);
   const count = st => LESSONS.filter(L => state(st, L).lv).length;
 
-  /* 學習時間（分鐘）：rt 裡 v_a 到 v_m 是每一冊；第一冊以前只記每一段讀了幾秒，沒有 v_a 就用那個加起來 */
-  const mins = (st, k) => { const r = st.rt || {}, one = v => r['v_' + v] ?? (v == 'a' ? Math.round(Object.keys(r).filter(c => !/^v_/.test(c)).reduce((n, c) => n + r[c], 0) / 30) / 2 : 0); return k ? one(k) : 'abcdefghijklm'.split('').reduce((n, v) => n + one(v), 0); };
+  /* 學習時間（分鐘）：rt 裡 v_a 到 v_n 是每一冊；第一冊以前只記每一段讀了幾秒，沒有 v_a 就用那個加起來 */
+  const mins = (st, k) => { const r = st.rt || {}, one = v => r['v_' + v] ?? (v == 'a' ? Math.round(Object.keys(r).filter(c => !/^v_/.test(c)).reduce((n, c) => n + r[c], 0) / 30) / 2 : 0); return k ? one(k) : 'abcdefghijklmn'.split('').reduce((n, v) => n + one(v), 0); };
   const hm = m => m < 1 ? '不到 1 分鐘' : m < 60 ? `${Math.floor(m)} 分鐘` : `${Math.floor(m / 60)} 小時${Math.floor(m % 60) ? ` ${Math.floor(m % 60)} 分` : ''}`;
   /* 計時：頁面看得到、一分半鐘內有動過才算，每半分鐘記一次 */
   const clock = (k, win, add) => { let act = Date.now(), n = 0; const f = () => { act = Date.now(); }; for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove', 'scroll']) win.addEventListener(e, f, { passive: true, capture: true }); const iv = setInterval(() => { if (document.hidden || Date.now() - act > 90000) return; if (++n >= 6) { n = 0; add('v_' + k); } }, 5000); return () => clearInterval(iv); };

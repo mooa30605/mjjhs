@@ -8,6 +8,7 @@
 - 國中地理第四冊「腳下的遠方」：`geo4/`（授權與資料來源見 `geo4/授權與來源.md`）
 - 國中地理第五冊「風的來路」：`geo5/`；第六冊「叫得出名字的地方」：`geo6/`
 - 國中歷史第一冊「誰把它寫下來」：`his1/`，六課，從星盤的歷史進去；每課的出處寫在課文最後的「怎麼知道的」
+- 國中公民第一冊「留一個位子」：`civ1/`，六課，從星盤的公民進去；法條白話改寫自全國法規資料庫，出處寫在課文最後的「怎麼知道的」
 
 星空資料來自 [d3-celestial](https://github.com/ofrohn/d3-celestial)（BSD-3-Clause, Olaf Frohn）。
 月面照片：NASA/GSFC/Arizona State University，月球勘測軌道衛星廣角相機拼圖（公有領域，[維基共享資源](https://commons.wikimedia.org/wiki/File:LRO_WAC_Nearside_Mosaic.jpg)）。月亮的明暗照當天月齡算，位置和移動是示意，不是當晚的真實位置。
